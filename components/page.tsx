@@ -1,7 +1,6 @@
 'use client'
 
 import Script from 'next/script'
-import { Source_Sans_3 } from 'next/font/google'
 import { Intro } from '@/components/sections/intro'
 import Shows from '@/components/sections/shows/shows'
 import Music from '@/components/sections/music'
@@ -10,11 +9,10 @@ import Contact from '@/components/sections/contact'
 import Footer from '@/components/sections/footer'
 
 
-const sourceSansPro = Source_Sans_3({ weight: ['400', '600'], subsets: ['latin'] })
 
 export function BlockPage() {
   return (
-    <div className={`min-h-screen bg-slate-100 dark:bg-slate-900 ${sourceSansPro.className}`}>
+    <div className={`min-h-screen dark:bg-slate-900`}>
       {/* <header className="bg-slate-900 dark:bg-slate-800 shadow-md">
         <nav className="container mx-auto px-6 py-3">
           <div className="flex items-center justify-between">
@@ -29,15 +27,29 @@ export function BlockPage() {
         </nav>
       </header> */}
 
-      <main>
-        <Intro />
-        <About />
+      <main className="flex flex-col items-center justify-center">
+        <div className="mx-6 my-12 max-w-2xl mx-auto">
+<h1 className="text-3xl font-bold text-slate-800 dark:text-white">Gully G&apos;z </h1>
+<h2 className="text-2xl font-semibold text-slate-600 dark:text-slate-300">2021-2026</h2>
+<p className="my-4">Gully G&apos;z was a three-piece band from Long Beach, CA, consisiting of Julie Goforth on bass, 
+  Matt Lucca on drums and Patrick Goddard on guitar and vocals.</p>
+  <p className="my-4">We played a few dozen shows in Long Beach, Lakewood and Orange County, and released 
+    two EPs.
+  </p>
+  <p>Our bass player, Julie Goforth, passed away in 2026. Her passing ripped 
+    a hole in our hearts and our music. We will always remember her and the music we made together.
+  </p>
+  <p className="my-4">We miss you and love you, Julie.</p>
+        </div>
+    
+        {/* <Intro />
+        <About />    
         <Shows />
-        <Music />
+        <Music /> */}
         {/* <Contact /> */}
       </main>
 
-     <Footer />
+     {/* <Footer /> */}
     </div>
   )
 }

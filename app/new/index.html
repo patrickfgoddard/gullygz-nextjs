@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gully G'z - Rock Band from Long Beach, CA</title>
+    <meta name="description" content="Three-piece indie rock and post-pop-cow-surf punk band from Long Beach, CA. Listen to our EPs 'Eliminated' and 'Attention Shoppers'.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Cascadia+Mono:ital,wght@0,200..700;1,200..700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cascadia Mono', monospace;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #000 0%, #666 100%);
+            min-height: 100vh;
+        }
+
+        #container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        header {
+            /* background: linear-gradient(45deg, #ff6b6b, #ee5a24); */
+            background: linear-gradient(135deg, #666 0%, #000 100%);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 255, 255, 0.05) 10px,
+                rgba(255, 255, 255, 0.05) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-50px) translateY(-50px); }
+            100% { transform: translateX(50px) translateY(50px); }
+        }
+
+        header > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-img {
+            width: 300px;
+            height: auto;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: block;
+            /* border: 4px solid rgba(255, 255, 255, 0.3); */
+            transition: transform 0.3s ease;
+        }
+
+        .logo-img:hover {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        h1 {
+            font-family: 'Bowlby One SC', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .tagline {
+            font-style: italic;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        main {
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #000;
+        }
+
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        section h2 {
+            font-family: 'Bowlby One SC', cursive;
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .shows-list {
+            list-style: none;
+        }
+
+        .show-item {
+            background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .show-item:hover {
+            background: linear-gradient(90deg, #e3f2fd, #bbdefb);
+            transform: translateX(5px);
+        }
+
+        .show-date {
+            font-weight: bold;
+            color: #28a745;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .show-venue {
+            color: #666;
+        }
+
+        .music-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .music-link {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .music-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(45deg, #764ba2, #667eea);
+        }
+
+        .contact-link {
+            color: #ff6b6b;
+            text-decoration: none;
+            font-weight: bold;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .contact-link:hover {
+            border-bottom-color: #ff6b6b;
+        }
+
+        .social-icons {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .social-icon {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            text-decoration: none;
+            border-radius: 50%;
+            line-height: 50px;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .social-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .upcoming-badge {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 0.5rem;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(40, 167, 69, 0.5); }
+            to { box-shadow: 0 0 15px rgba(40, 167, 69, 0.8); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            main {
+                grid-template-columns: 1fr;
+                padding: 2rem 1rem;
+            }
+            
+            #container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .music-links {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <header>
+            <img class="logo-img" src="gullygz-sardine.webp" alt="Gully G'z logo" />
+            <h1>Gully G'z</h1>
+            <h2 class="subtitle">Three-piece band from Long Beach, CA</h2>
+            <p class="tagline">Fertile stew of indie rock and post-pop-cow-surf punk.</p>
+        </header>
+        
+        <main>
+            <section>
+                <h2>🎸 Upcoming Shows</h2>
+                <ul class="shows-list">
+                    <li class="show-item">
+                        <span class="show-date">Friday, August 01, 2025</span>
+                        <span class="show-venue">Regal Inn, Lakewood, CA</span>
+                        <span class="upcoming-badge">UPCOMING</span>
+                    </li>
+                    <li class="show-item">
+                        <span class="show-date">Thursday, August 21, 2025</span>
+                        <span class="show-venue">DiPiazza's, Long Beach, CA</span>
+                        <span class="upcoming-badge">UPCOMING</span>
+                    </li>
+                </ul>
+            </section>
+            
+            <section>
+                <h2>🎵 Our Music</h2>
+                <p>We have released two EP's: <em>Eliminated</em> and <em>Attention Shoppers</em>.</p>
+                <div class="music-links">
+                    <a href="#" class="music-link">🎧 Spotify</a>
+                    <a href="#" class="music-link">🍎 Apple Music</a>
+                    <a href="#" class="music-link">📻 Bandcamp</a>
+                </div>
+            </section>
+            
+            <section>
+                <h2>📬 Get In Touch</h2>
+                <p>Ready to book us or just want to say hi? Hit us up on <a href="https://www.instagram.com/gullygzband/" class="contact-link" target="_blank" rel="noopener">Instagram</a> or send us an email!</p>
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/gullygzband/" class="social-icon" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+                    <a href="mailto:contact@gullygz.com" class="social-icon" aria-label="Email">@</a>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            &copy; 2025 Gully G'z | Long Beach, CA | Making waves in the indie scene
+        </footer>
+    </div>
+</body>
+</html>

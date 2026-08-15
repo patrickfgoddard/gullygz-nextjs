@@ -1,0 +1,102 @@
+:root {
+  --header-font: "Bowlby One SC", sans-serif;
+  --body-font: "Cascadia Mono", sans-serif;
+  --dark: #2C2C2C;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  font-family: var(--body-font);
+  background-color: var(--dark);
+  color: #fff;
+}
+
+/* headers */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--header-font);
+  font-weight: 100;
+}
+
+h1 {
+  font-size: 400%;
+  margin: 0;
+}
+
+
+#container {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto auto 1fr ;
+    margin: 0;
+    padding: 0;
+    max-width: 600px;
+}
+
+@media (min-width: 600px) {
+  #container {
+    /* display: grid; */
+  }
+}
+
+#logo-container { 
+    grid-column: 1 / 2;
+    grid-row: 1 / 3; 
+    background-color: #008B00;
+    padding: 2rem;
+}
+
+a {
+  color: white;
+  font-weight: bold;
+}
+
+header,
+main {
+  background-color: #2C2C2C;
+  color: white;
+  padding-inline: 2rem;
+}
+
+header { 
+    grid-column: 2 / 3;
+    grid-row: 1 / 2; 
+}
+
+main { 
+    grid-column: 2 / 3;
+    grid-row: 2 / 3; 
+}
+
+footer { 
+    grid-column: 1 / 3;
+    grid-row: 3 / 4; 
+    padding: 2rem;
+}
+
+#logo-container {
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+#logo {
+  z-index: 2;
+  text-shadow: 2px 2px 2px #070302;
+}
+
+#band-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  object-fit: cover;
+}
+
+footer {
+    text-align: center;
+}

@@ -13,13 +13,13 @@ export default function About() {
             <h2 className={`sr-only text-3xl font-bold mb-8 text-center text-slate-800 dark:text-white ${ultra.className}`}>About the Band</h2>
             <div className="flex flex-col md:flex-row items-center justify-between">
               <div className="md:w-1/2 mb-8 md:mb-0">
-                <Image
+                {/* <Image
                   src="/images/gully-gz-bw_792x507.jpg?height=507&width=792"
                   alt="Gully G&apos;z band members"
                   width={800}
                   height={600}
                   className="rounded-lg"
-                />
+                /> */}
               </div>
               <div className="md:w-1/2 md:pl-8">
                 <p className="text-xl mb-4 text-slate-700 dark:text-slate-300">
