@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long Beach Storm Desk</title>
+<meta name="description" content="Live Long Beach, CA weather, tides, LA River level, power outages, evacuations and freeway cameras.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--card2:#182338;--line:#26344f;--ink:#eef3fb;--mute:#9fb0cb;--blue:#3987e5;--sky:#6cc4f5;--good:#5fd39a;--warn:#f5d565;--ser:#f0a03c;--crit:#ff7b7b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+button,.btn{font:600 13px/1 inherit;font-family:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--sky)}button[aria-pressed=true]{background:#1d4168;border-color:var(--sky)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+header{position:sticky;top:0;z-index:1000;background:#080d18;border-bottom:1px solid var(--line);padding:12px 20px}
+.bar,.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.bar{justify-content:space-between}
+h1{font:800 20px/1.2 var(--mono);margin:0;letter-spacing:.02em}
+header p{margin:0;color:var(--mute);font-size:13px}
+nav a{color:var(--mute);text-decoration:none;font:14px var(--mono);padding:8px}nav a:hover{color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:18px 16px 40px}
+section{margin-bottom:30px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font:600 13px var(--mono);color:var(--mute);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-bottom:12px}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));margin-bottom:12px}
+.grid .card,.two .card{margin:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.big{font:700 25px/1.25 var(--mono);margin:4px 0}.huge{font:800 46px/1 var(--mono)}
+.sub{color:var(--mute);font-size:13.5px}
+.pill{font:700 12.5px var(--mono);border:1px solid;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.good{color:var(--good)}.warn{color:var(--warn)}.ser{color:var(--ser)}.crit{color:var(--crit)}.none{color:var(--mute)}
+.meter{height:9px;border-radius:9px;background:#0a101c;margin:12px 0 8px;overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:9px;background:currentColor;transition:width .6s}
+#banner{display:none;border-color:var(--ser);background:#33261a}
+#banner.on{display:block}
+.alert{border-top:1px solid var(--line);padding:4px 0}.alert summary{cursor:pointer;padding:8px 0;font-weight:600}.alert pre{white-space:pre-wrap;font:14px/1.5 inherit;font-family:inherit;color:var(--mute);margin:0 0 10px}
+.hood{text-align:left;width:100%;display:block;font-weight:400;line-height:1.5;padding:14px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.hr{flex:0 0 78px;background:var(--card2);border-radius:10px;padding:9px 6px;text-align:center;font-size:13px}.hr b{display:block;font:700 19px var(--mono)}
+.hr .rain{height:34px;display:flex;align-items:flex-end;justify-content:center;margin:5px 0 2px}.hr .rain i{width:16px;background:var(--blue);border-radius:4px 4px 0 0;min-height:1px}
+.day{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 52px 88px;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}.day b:last-child{text-align:right;font-family:var(--mono)}
+.map{height:360px;border-radius:10px;background:#0a101c;z-index:0}
+iframe{width:100%;height:360px;border:0;border-radius:10px;background:#0a101c;display:block}
+.chart{position:relative}.chart svg{display:block;width:100%;height:220px}.chart text{fill:var(--mute);font-size:12px}
+.tip{position:absolute;top:4px;pointer-events:none;background:#060a13;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;display:none;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:20px;border-top:2px solid var(--blue);vertical-align:middle;margin-right:6px}.key i.d{border-top:2px dashed #b8c4d8}.key i.r{border-top:2px dashed var(--ser)}
+.list{max-height:260px;overflow:auto}.list div{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+figure{margin:0}figure img{width:100%;aspect-ratio:320/260;object-fit:cover;border-radius:9px;background:#0a101c;display:block}figcaption{font-size:13.5px;padding-top:7px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 4px;border-top:1px solid var(--line)}td:last-child,th:last-child{text-align:right;font-family:var(--mono)}
+summary{cursor:pointer}
+footer{border-top:1px solid var(--line);padding:20px 16px 50px;color:var(--mute);font-size:13.5px;max-width:1240px;margin:auto}
+.leaflet-container{font:inherit;font-size:12px}
+@media(max-width:700px){#tiles,#hoods,#water2,#camG{grid-template-columns:1fr 1fr;gap:8px}#tiles .card,.hood,#water2 .card,#camG .card{padding:11px}.big{font-size:20px}header{position:static}html{scroll-padding-top:10px}.day{grid-template-columns:1fr 44px 84px;font-size:14px;gap:2px 8px}.day span:nth-child(2){grid-column:1/-1;order:9;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <div><h1>LONG BEACH STORM DESK</h1><p>Live weather, tides, LA River, outages and roads</p></div>
+  <nav><a href="#overview">Overview</a><a href="#weather">Weather</a><a href="#emergency">Emergency</a><a href="#water">River &amp; coast</a><a href="#cams">Cameras</a></nav>
+ </div>
+ <div class="row" style="margin-top:8px">
+  <span class="sub" id="clock"></span>
+  <button id="bCopy">Copy brief</button><button id="bTv" aria-pressed="false">TV mode</button><button id="bAlert" aria-pressed="false">Alerts: off</button><button id="bRef">Refresh</button>
+ </div>
+</header>
+<main>
+<noscript>This page needs JavaScript to load live data.</noscript>
+<section id="overview">
+ <div class="card">
+  <div class="head"><h3>Long Beach storm severity index</h3><span class="pill none" id="sevP">Loading</span></div>
+  <div><span class="huge" id="sevN">--</span> <span class="sub">/ 100</span></div>
+  <div class="meter" id="sevM"><i></i></div>
+  <div class="sub" id="sevD">Waiting for data</div>
+  <details style="margin-top:8px"><summary>How it's scored</summary><table id="sevT"></table><p class="sub">This is an unofficial score made for this page. Follow NWS and City instructions, not this number.</p></details>
+ </div>
+ <div class="card" id="banner"></div>
+ <div class="grid" id="tiles"></div>
+</section>
+
+<section id="weather">
+ <h2>Weather across the city</h2>
+ <div class="card"><div class="head"><h3>Active NWS alerts</h3><span class="pill none" id="alN">Loading</span></div><div id="alerts"></div></div>
+ <div class="grid" id="hoods"></div>
+ <div class="card"><div class="head"><h3 id="hrT">Next 12 hours</h3><span class="sub">Bars show chance of rain. Pick a neighborhood above to switch.</span></div><div class="scroll" id="hours" tabindex="0" aria-label="Hourly forecast"></div></div>
+ <div class="card"><div class="head"><h3 id="dyT">5-day outlook</h3><a class="btn" target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=33.769&lon=-118.192">Full NWS forecast</a></div><div id="days"></div></div>
+ <div class="two">
+  <div class="card"><div class="head"><h3>NOAA radar</h3><span class="row"><span class="sub" id="rdT">Loading</span><button id="rdB">Pause</button></span></div><div class="map" id="mRadar"></div><p class="sub">Green is light rain, yellow moderate, red heavy.</p></div>
+  <div class="card"><div class="head"><h3>Windy</h3><span class="row" id="wyB"></span></div><iframe id="wy" title="Windy weather map" loading="lazy"></iframe></div>
+ </div>
+</section>
+
+<section id="emergency">
+ <h2>Evacuations, power and roads</h2>
+ <div class="two">
+  <div class="card"><div class="head"><h3>Evacuation zones</h3><span class="pill none" id="evP">Loading</span></div><div class="map" id="mEvac"></div><p id="evD" class="sub"></p><a class="btn" target="_blank" rel="noopener" href="https://protect.genasys.com/">Official Genasys map</a></div>
+  <div class="card"><div class="head"><h3>Power outages</h3><span class="pill none" id="poP">Loading</span></div><div class="map" id="mPow"></div><div class="list" id="poL"></div><p class="sub">Cal OES feed for Long Beach and nearby cities. It can lag SCE. <a target="_blank" rel="noopener" href="https://www.sce.com/">SCE</a></p></div>
+  <div class="card"><div class="head"><h3>Live traffic</h3><a class="btn" target="_blank" rel="noopener" href="https://quickmap.dot.ca.gov/">Caltrans QuickMap</a></div><iframe title="Waze live traffic" loading="lazy" src="https://embed.waze.com/iframe?zoom=12&lat=33.80&lon=-118.165&ct=livemap"></iframe></div>
+  <div class="card"><div class="head"><h3>Caltrans closures in effect</h3><span class="pill none" id="rdP">Loading</span></div><div class="list" id="rdL" style="max-height:330px"></div><p class="sub">State highways only. For crashes, see <a target="_blank" rel="noopener" href="https://cad.chp.ca.gov/">CHP incidents</a>.</p></div>
+ </div>
+ <div class="card"><h3>City of Long Beach storm help</h3>
+  <div class="grid" style="margin:10px 0">
+   <div><b>Who to call</b><br>Emergencies, downed power lines: <a href="tel:911">911</a><br>Flooded streets, downed trees: <a href="tel:5625702700">562-570-2700</a></div>
+   <div><b>Sand and sandbags</b><br>Stations 7 (2295 Elm), 12 (1199 E. Artesia), 13 (2475 Adriatic), 14 (5200 E. Eliot), and Claremont lot (5400 E. Ocean). Residents only: bring ID and a shovel, 10 bags max.<br><span class="sub">From the City's page, checked Dec 31, 2026. Confirm before you go.</span></div>
+  </div>
+  <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://longbeach.gov/LBRain">City storm page</a><a class="btn" target="_blank" rel="noopener" href="https://longbeach.gov/emergency">Emergency updates</a><a class="btn" target="_blank" rel="noopener" href="https://www.longbeach.gov/disasterpreparedness/alert-long-beach">Alert Long Beach sign-up</a><a class="btn" target="_blank" rel="noopener" href="https://web.pulsepoint.org/">PulsePoint fire dispatch</a><a class="btn" target="_blank" rel="noopener" href="https://www.reddit.com/r/longbeach/new/">r/longbeach</a></div>
+ </div>
+</section>
+
+<section id="water">
+ <h2>River, rain and coast</h2>
+ <div class="two">
+  <div class="card"><div class="head"><h3>LA River below Wardlow Road</h3><span class="pill none" id="rvP">Loading</span></div><div class="big" id="rvN">--</div><div class="sub" id="rvD"></div><div class="chart" id="cRiver"></div><p class="sub">Stage in feet, last 48 hours. NWS has not set a flood stage for this gauge.</p></div>
+  <div class="card"><div class="head"><h3>Tide at Los Angeles Harbor</h3><span class="pill none" id="tdP">Loading</span></div><div class="big" id="tdN">--</div><div class="sub" id="tdD"></div><div class="chart" id="cTide"></div><div class="key"><span><i></i>Observed</span><span><i class="d"></i>Predicted</span><span><i class="r"></i>Minor flood, 7 ft</span></div><p class="sub">Feet above MLLW. This is the closest NOAA gauge to Long Beach. NWS action stage is 6.5 ft.</p></div>
+ </div>
+ <div class="grid" id="water2"></div>
+</section>
+
+<section id="cams">
+ <h2>Live freeway cameras</h2>
+ <div class="grid" id="camG"></div>
+ <p class="sub">Caltrans stills, reloaded every minute. <a target="_blank" rel="noopener" href="https://cwwp2.dot.ca.gov/vm/iframemap.htm">All Caltrans cameras</a></p>
+</section>
+</main>
+<footer>
+ <p>Unofficial. In an emergency, follow the City of Long Beach, NWS and 911.</p>
+ <p>Data: National Weather Service, NOAA NWPS, NOAA CO-OPS, NOAA radar, Open-Meteo (waves and air quality models), Cal OES, Caltrans District 7, Windy, Waze. Maps: Leaflet, Esri.</p>
+ <p>Layout inspired by Megan Goddard's <a target="_blank" rel="noopener" href="https://santa-cruz-county-storm-desk.onrender.com/">Santa Cruz County Storm Desk</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ---------- settings: edit these to move the desk ---------- */
+const HOODS=[
+ {n:'Downtown & waterfront',p:'33.7690,-118.1920',g:'LOX/155,32'},
+ {n:'Belmont Shore & Naples',p:'33.7560,-118.1310',g:'LOX/157,31'},
+ {n:'North Long Beach',p:'33.8600,-118.1850',g:'LOX/156,36'},
+ {n:'East side & airport',p:'33.8240,-118.1110',g:'LOX/158,34'}];
+const BOX='-118.25,33.72,-118.06,33.89', CENTER=[33.80,-118.16], TIDE='9410660', RIVER='LAWC1';
+const CAMS=[['710 at Pico Ave','i710955picoave'],['710 at Willow St','i710264willowst'],['405 at Atlantic Ave','i405330atlanticave'],['405 at Lakewood Blvd','i405327lakewoodblvd'],['405 at Palo Verde Ave','i405324paloverdeave'],['605 at Spring St','i605502springst'],['Ocean Blvd at SR-47','sr47957oceanblvd'],['PCH, west Long Beach','sr1962pacificcoasthwy']];
+const EVERY=300;
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i), W='https://api.weather.gov/';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='America/Los_Angeles', fm=(d,o)=>new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o}).format(new Date(d));
+const tm=d=>fm(d,{hour:'numeric',minute:'2-digit'}), dt=d=>fm(d,{weekday:'short',hour:'numeric',minute:'2-digit'});
+const num=(v,d=1)=>v==null||!isFinite(v)?'--':(+v).toFixed(d).replace(/^-(0\.?0*)$/,'$1');
+const J=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const pill=(id,t,c)=>{$(id).textContent=t;$(id).className='pill '+c};
+const gmt=s=>Date.parse(s.replace(' ','T')+'Z'), ymd=o=>new Date(Date.now()+o*864e5).toISOString().slice(0,10).replace(/-/g,'');
+const DIR=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+const S={fail:{}}; let sel=0, seen=null, left=EVERY, notify=false, busy=false;
+
+/* ---------- data ---------- */
+const load={
+ async alerts(){const a=await Promise.all([...HOODS.map(h=>J(W+'alerts/active?point='+h.p)),J(W+'alerts/active?zone=PZZ655')]);
+  const m=new Map();a.forEach((x,i)=>x.features.forEach(f=>{const p=f.properties;if(!m.has(p.id))m.set(p.id,{...p,sea:i===HOODS.length})}));
+  const rank={Extreme:0,Severe:1,Moderate:2,Minor:3};S.alerts=[...m.values()].sort((x,y)=>x.sea-y.sea||(rank[x.severity]??4)-(rank[y.severity]??4))},
+ async hoods(){const r=await Promise.allSettled(HOODS.map(h=>Promise.all([J(W+'gridpoints/'+h.g+'/forecast/hourly'),J(W+'gridpoints/'+h.g+'/forecast')])));
+  const v=r.map(x=>x.status==='fulfilled'?{h:x.value[0].properties.periods.filter(p=>Date.parse(p.endTime)>Date.now()),d:x.value[1].properties.periods}:null);if(!v.some(Boolean))throw Error('no forecast');S.hoods=v},
+ async grid(){const p=(await J(W+'gridpoints/'+HOODS[0].g)).properties,now=Date.now();
+  const span=v=>{const[a,d]=v.validTime.split('/'),m=d.match(/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/);return[Date.parse(a),Date.parse(a)+((m[1]||0)*24+ +(m[2]||0))*36e5]};
+  const rain=h=>p.quantitativePrecipitation.values.reduce((t,v)=>{const[a,b]=span(v),o=Math.min(b,now+h*36e5)-Math.max(a,now);return o>0?t+v.value*o/(b-a):t},0)/25.4;
+  const g=p.windGust.values.filter(v=>{const[a,b]=span(v);return b>now&&a<now+864e5}).map(v=>v.value);
+  S.grid={r24:rain(24),r48:rain(48),gust:g.length?Math.max(...g)/1.609:null}},
+ async obs(){const get=async s=>{const f=(await J(W+`stations/${s}/observations?limit=500&start=${new Date(Date.now()-864e5).toISOString().slice(0,19)}Z`)).features.map(x=>x.properties);
+   const hr={};f.forEach(o=>{const v=o.precipitationLastHour?.value;if(v!=null){const k=o.timestamp.slice(0,13);hr[k]=Math.max(hr[k]||0,v)}});
+   const ks=Object.keys(hr).sort(),L=f.find(o=>o.temperature?.value!=null);
+   const gust=f.map(o=>o.windGust?.value).filter(v=>v!=null);
+   return{rain:ks.length?ks.reduce((t,k)=>t+hr[k],0)/25.4:null,n:ks.length,last:ks.length?hr[ks.at(-1)]/25.4:null,lastT:ks.at(-1),t:L?L.temperature.value*9/5+32:null,at:L?.timestamp,wind:L?.windSpeed?.value!=null?L.windSpeed.value/1.609:null,dir:L?.windDirection?.value,g24:gust.length?Math.max(...gust)/1.609:null}};
+  const[a,b]=await Promise.allSettled([get('KLGB'),get('KSLI')]);if(a.status!=='fulfilled')throw a.reason;S.obs={lgb:a.value,sli:b.value||null}},
+ async tide(){const B=`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=${TIDE}&datum=MLLW&time_zone=gmt&units=english&format=json`;
+  const[o,p,h]=await Promise.all([J(B+`&product=water_level&begin_date=${ymd(-1)}&end_date=${ymd(0)}`),J(B+`&product=predictions&interval=30&begin_date=${ymd(-1)}&end_date=${ymd(2)}`),J(B+`&product=predictions&interval=hilo&begin_date=${ymd(0)}&end_date=${ymd(2)}`)]);
+  const ob=(o.data||[]).filter(x=>x.v!=='').map(x=>[gmt(x.t),+x.v]),pr=(p.predictions||[]).map(x=>[gmt(x.t),+x.v]);if(!ob.length||!pr.length)throw Error('no tide data');
+  const L=ob.at(-1),i=pr.findIndex(x=>x[0]>L[0]),a=pr[i-1],b=pr[i];let sur=null;if(a&&b)sur=L[1]-(a[1]+(b[1]-a[1])*(L[0]-a[0])/(b[0]-a[0]));
+  const nx=(h.predictions||[]).map(x=>({t:gmt(x.t),v:+x.v,k:x.type})).filter(x=>x.t>Date.now()),hi=nx.filter(x=>x.k==='H'&&x.t<Date.now()+1728e5).sort((x,y)=>y.v-x.v)[0];
+  const back=ob.filter(x=>x[0]>=L[0]-36e5)[0];S.tide={ob,pr,L,sur,nx,hi,rise:L[1]-back[1]}},
+ async river(){const d=(await J(`https://api.water.noaa.gov/nwps/v1/gauges/${RIVER}/stageflow`)).observed.data.map(x=>[Date.parse(x.validTime),x.primary]).filter(x=>x[1]>-900&&x[0]>Date.now()-1728e5);
+  if(!d.length)throw Error('no gauge data');const L=d.at(-1),at=h=>d.find(x=>x[0]>=L[0]-h*36e5);S.river={d,L,d3:L[1]-at(3)[1],peak:d.reduce((m,x)=>x[1]>m[1]?x:m),min:Math.min(...d.map(x=>x[1]))}},
+ async sea(){S.sea=(await J('https://marine-api.open-meteo.com/v1/marine?latitude=33.70&longitude=-118.18&current=wave_height,wave_period,wave_direction,sea_surface_temperature&length_unit=imperial')).current},
+ async air(){S.air=(await J('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=33.80&longitude=-118.16&current=us_aqi,pm2_5')).current},
+ async power(){const q=await J(`https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/Power_Outages_(View)/FeatureServer/0/query?where=1%3D1&outFields=*&f=json&outSR=4326&inSR=4326&geometryType=esriGeometryEnvelope&geometry=${BOX}`);
+  if(q.error)throw Error(q.error.message);S.power=q.features.map(f=>({...f.attributes,x:f.geometry?.x,y:f.geometry?.y})).sort((a,b)=>b.ImpactedCustomers-a.ImpactedCustomers)},
+ async evac(){const B='https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/CA_EVACUATIONS_PROD/FeatureServer/0/query?outFields=STATUS,ZONE_ID,NOTES,CITY&outSR=4326&f=geojson&where=';
+  const[n,c]=await Promise.all([J(B+`1%3D1&inSR=4326&geometryType=esriGeometryEnvelope&geometry=${BOX}`),J(B+encodeURIComponent("UPPER(COUNTY)='LOS ANGELES'"))]);
+  if(n.error||c.error)throw Error('evacuation feed error');const ok=f=>/order|warning|shelter/i.test(f.properties.STATUS);S.evac={near:n.features.filter(ok),county:c.features.filter(ok)}},
+ async roads(){if(S.roads&&Date.now()-S.roadsAt<9e5)return;const[w,s,e,n]=BOX.split(',').map(Number),now=Date.now()/1e3;
+  S.roads=(await J('https://cwwp2.dot.ca.gov/data/d7/lcs/lcsStatusD07.json')).data.map(x=>x.lcs).filter(l=>{const b=l.location.begin,c=l.closure;return +b.beginLatitude>s&&+b.beginLatitude<n&&+b.beginLongitude>w-.05&&+b.beginLongitude<e&&c.code1097.isCode1097==='true'&&c.code1098.isCode1098!=='true'&&(c.closureTimestamp.isClosureEndIndefinite==='true'||+c.closureTimestamp.closureEndEpoch>now)})
+   .map(l=>({r:l.location.begin.beginRoute,d:l.location.travelFlowDirection,a:l.location.begin.beginLocationName,b:l.location.end.endLocationName,f:l.closure.facility,ty:l.closure.typeOfClosure,w:l.closure.typeOfWork,l:l.closure.lanesClosed,tot:l.closure.totalExistingLanes,storm:/flood|storm|slide|emerg|debris|weather/i.test(l.closure.typeOfWork)})).sort((a,b)=>(b.ty==='Full')-(a.ty==='Full'));S.roadsAt=Date.now()}
+};
+
+/* ---------- severity ---------- */
+function severity(){
+ const P=[],add=(n,max,ok,f)=>P.push({n,max,v:ok?Math.round(Math.min(max,Math.max(0,f()))):null});
+ const land=(S.alerts||[]).filter(a=>!a.sea);
+ add('NWS alerts',30,S.alerts,()=>land.reduce((t,a)=>t+(/warning/i.test(a.event)?15:/watch/i.test(a.event)?8:/advisory/i.test(a.event)?4:1),0));
+ add('Evacuations near Long Beach',20,S.evac,()=>S.evac.near.some(f=>/order/i.test(f.properties.STATUS))?20:S.evac.near.length?12:0);
+ add('Rain: last 24h and next 24h',15,S.obs?.lgb.rain!=null||S.grid,()=>((S.obs?.lgb.rain||0)+(S.grid?.r24||0))*5);
+ add('Tide and surf',10,S.tide||S.sea,()=>{const e=S.tide?.hi?S.tide.hi.v+(S.tide.sur||0):0,w=S.sea?.wave_height||0;return(e>=8?10:e>=7?7:e>=6.5?4:0)+(w>=10?6:w>=6?3:0)});
+ add('Wind gusts',10,S.grid?.gust!=null||S.obs?.lgb.g24!=null,()=>(Math.max(S.grid?.gust||0,S.obs?.lgb.g24||0)-20)/3);
+ add('LA River rise',5,S.river,()=>(S.river.L[1]-S.river.min)/1.5);
+ add('Power outages',5,S.power,()=>S.power.reduce((t,o)=>t+(o.ImpactedCustomers||0),0)/400);
+ add('Storm road closures',5,S.roads,()=>S.roads.filter(r=>r.storm).length*2.5);
+ const n=P.reduce((t,p)=>t+(p.v||0),0),miss=P.filter(p=>p.v==null).length;
+ const[l,c]=n>=75?['Extreme','crit']:n>=50?['Significant','ser']:n>=25?['Elevated','warn']:['Low','good'];return{n,l,c,P,miss}}
+
+/* ---------- render ---------- */
+const no=k=>S.fail[k]?'Feed unavailable right now':'Loading';
+function render(){
+ const s=severity();$('sevN').textContent=s.miss===8?'--':s.n;$('sevN').className='huge '+(s.miss===8?'none':s.c);pill('sevP',s.miss===8?(S.fail.alerts?'No data':'Loading'):s.l,s.miss===8?'none':s.c);
+ $('sevM').className='meter '+s.c;$('sevM').firstElementChild.style.width=s.n+'%';
+ const top=s.P.filter(p=>p.v>0).sort((a,b)=>b.v-a.v).slice(0,3).map(p=>p.n);
+ $('sevD').textContent=s.miss===8?'No data yet. Check the NWS and City links below if this does not fill in.':(top.length?'Top drivers: '+top.join(', '):s.miss?'No drivers in the data received':'No storm drivers right now')+(s.miss?`. ${s.miss} of 8 inputs missing, so this may read low.`:'');
+ $('sevT').innerHTML=s.P.map(p=>`<tr><td>${p.n}</td><td>${p.v==null?'no data':p.v} / ${p.max}</td></tr>`).join('');
+ /* alerts + banner */
+ const A=S.alerts,cls=a=>/warning/i.test(a.event)?'crit':/watch/i.test(a.event)?'ser':'warn';
+ if(A){const land=A.filter(a=>!a.sea);pill('alN',land.length?land.length+' active':'None active',land.length?cls(land[0]):'good');
+  const open=new Set([...document.querySelectorAll('.alert[open]')].map(d=>d.dataset.id));
+  $('alerts').innerHTML=A.map(a=>`<details class="alert" data-id="${esc(a.id)}"${open.has(a.id)?' open':''}><summary><span class="${cls(a)}">${esc(a.event)}</span>${a.sea?' (boaters)':''} <span class="sub">${a.ends||a.expires?'until '+dt(a.ends||a.expires):''}</span></summary><pre>${esc(a.description)}${a.instruction?'\n\n'+esc(a.instruction):''}</pre></details>`).join('')||'<p class="sub">No NWS alerts for Long Beach.</p>';
+
+ }else{pill('alN',no('alerts'),'none');$('alerts').innerHTML=S.fail.alerts?'<p>Could not load alerts. Check <a href="https://www.weather.gov/lox/" target="_blank" rel="noopener">NWS Los Angeles</a>.</p>':''}
+ const E=S.evac,warns=(A||[]).filter(a=>!a.sea&&/warning|watch/i.test(a.event));
+ const msg=[...(E?.near.length?[`${E.near.length} evacuation zone${E.near.length>1?'s':''} active in or near Long Beach`]:[]),...warns.map(a=>`${a.event} until ${dt(a.ends||a.expires)}`)];
+ $('banner').className='card'+(msg.length?' on':'');$('banner').innerHTML=msg.map(m=>`<div><b class="warn">${esc(m)}</b></div>`).join('')+'<a class="btn" style="margin-top:10px" href="#weather">Read the alerts</a>';
+ /* tiles */
+ const o=S.obs?.lgb,g=S.grid,T=S.tide,R=S.river,cust=S.power?.reduce((t,x)=>t+(x.ImpactedCustomers||0),0);
+ const tile=(t,b,d)=>`<div class="card"><h3>${t}</h3><div class="big">${b}</div><div class="sub">${d}</div></div>`;
+ $('tiles').innerHTML=[
+  tile('Now at Long Beach Airport',o?.t!=null?Math.round(o.t)+'°F':'--',o?`Wind ${o.wind==null?'--':Math.round(o.wind)+' mph'}${o.dir!=null&&o.wind>1?' '+DIR(o.dir):''}${o.at?', '+tm(o.at):''}`:no('obs')),
+  tile('Rain, last 24 hours',o?.rain!=null?num(o.rain,2)+'"':'--',g?`Forecast: ${num(g.r24,2)}" next 24h, ${num(g.r48,2)}" next 48h`:no('grid')),
+  tile('Peak gust ahead',g?.gust!=null?Math.round(g.gust)+' mph':'--',g?'Forecast for the next 24 hours':no('grid')),
+  tile('LA River at Wardlow',R?num(R.L[1],2)+' ft':'--',R?`${R.d3>.1?'Rising':R.d3<-.1?'Falling':'Steady'}, ${R.d3>=0?'+':''}${num(R.d3)} ft in 3h`:no('river')),
+  tile('Tide',T?num(T.L[1])+' ft':'--',T?`${T.rise>.05?'Rising':T.rise<-.05?'Falling':'Slack'}. ${T.nx[0]?`Next ${T.nx[0].k==='H'?'high':'low'} ${num(T.nx[0].v)} ft, ${tm(T.nx[0].t)}`:''}`:no('tide')),
+  tile('Waves offshore',S.sea?.wave_height!=null?num(S.sea.wave_height)+' ft':'--',S.sea?`${num(S.sea.wave_period,0)} sec from ${DIR(S.sea.wave_direction)} (model)`:no('sea')),
+  tile('Power out nearby',S.power?cust.toLocaleString():'--',S.power?`${S.power.length} incident${S.power.length===1?'':'s'}, customers affected`:no('power')),
+  tile('Evacuations',E?(E.near.length||'None'):'--',E?`In or near Long Beach. ${E.county.length} zones in LA County.`:no('evac'))].join('');
+ /* hoods */
+ $('hoods').innerHTML=HOODS.map((h,i)=>{const x=S.hoods?.[i]?.h[0];return`<button class="card hood" data-i="${i}" aria-pressed="${i===sel}"><h3>${esc(h.n)}</h3><div class="big">${x?x.temperature+'°F':'--'}</div>${x?`${esc(x.shortForecast)}<br><span class="sub">${x.probabilityOfPrecipitation?.value??0}% rain, wind ${esc(x.windSpeed)} ${esc(x.windDirection)}</span>`:`<span class="sub">${no('hoods')}</span>`}</button>`}).join('');
+ const H=S.hoods?.[sel];$('hrT').textContent='Next 12 hours: '+HOODS[sel].n;$('dyT').textContent='5-day outlook: '+HOODS[sel].n;
+ if(H){$('hours').innerHTML=H.h.slice(0,12).map((x,i)=>{const p=x.probabilityOfPrecipitation?.value??0;return`<div class="hr" title="${esc(x.shortForecast)}">${i?fm(x.startTime,{hour:'numeric'}):'Now'}<b>${x.temperature}°</b><div class="rain"><i style="height:${p}%"></i></div>${p}%<div class="sub">${esc(x.windSpeed.replace(' mph','').replace(' to ','-'))} mph</div></div>`}).join('');
+  const D=[];for(const p of H.d){const k=p.startTime.slice(0,10);let d=D.find(y=>y.k===k);if(!d&&D.length<5)D.push(d={k,n:p.name,f:p.shortForecast,pp:0});if(!d)continue;if(p.isDaytime)d.hi=p.temperature;else d.lo=p.temperature;d.pp=Math.max(d.pp,p.probabilityOfPrecipitation?.value??0)}
+  $('days').innerHTML=D.map(d=>`<div class="day"><b>${esc(d.n)}</b><span>${esc(d.f)}</span><span>${d.pp}%</span><b>${d.hi??'--'}° / ${d.lo??'--'}°</b></div>`).join('')}
+ else{$('hours').textContent='';$('days').innerHTML=`<p class="sub">${no('hoods')}</p>`}
+ /* evac, power, roads */
+ if(E){pill('evP',E.near.length?E.near.length+' active':'None in Long Beach',E.near.length?'crit':'good');const c=E.county.reduce((m,f)=>(m[f.properties.STATUS]=(m[f.properties.STATUS]||0)+1,m),{});
+  $('evD').textContent=(E.near.length?E.near.slice(0,4).map(f=>`${f.properties.STATUS}: ${f.properties.ZONE_ID}`).join('. ')+'. ':'No zones listed in or near Long Beach. ')+'LA County: '+(Object.entries(c).map(([k,v])=>`${v} ${k.toLowerCase()}${v>1?'s':''}`).join(', ')||'none')+'.'}else pill('evP',no('evac'),'none');
+ if(S.power){pill('poP',cust.toLocaleString()+' out',cust>2000?'crit':cust>200?'ser':cust?'warn':'good');$('poL').innerHTML=S.power.slice(0,15).map(x=>`<div><b>${(x.ImpactedCustomers||0).toLocaleString()} customers</b>, ${esc(x.Cause||x.OutageType||'cause not given')}<br><span class="sub">Started ${x.StartDate?dt(x.StartDate):'--'}. ${x.EstimatedRestoreDate?'Estimated back '+dt(x.EstimatedRestoreDate):'No restore estimate'}.</span></div>`).join('')||'<div>No outages listed in this area.</div>'}else pill('poP',no('power'),'none');
+ if(S.roads){const f=S.roads.filter(r=>r.ty==='Full').length;pill('rdP',S.roads.length?`${S.roads.length} active, ${f} full`:'None listed',f?'ser':S.roads.length?'warn':'good');$('rdL').innerHTML=S.roads.map(r=>`<div><b>${esc(r.r)} ${esc(r.d)}</b> ${esc(r.a)}${r.b&&r.b!==r.a?' to '+esc(r.b):''}<br><span class="sub">${esc(r.f)}: ${r.ty==='Full'?'fully closed':`${esc(r.ty)}, lanes ${esc(r.l)} of ${esc(r.tot)}`}. ${esc(r.w)}</span></div>`).join('')||'<div>No Caltrans closures in effect nearby.</div>'}else pill('rdP',no('roads'),'none');
+ /* river + tide */
+ if(R){pill('rvP',R.d3>.1?'Rising':R.d3<-.1?'Falling':'Steady',R.d3>1?'ser':R.d3>.1?'warn':'good');$('rvN').textContent=num(R.L[1],2)+' ft';$('rvD').textContent=`${R.d3>=0?'+':''}${num(R.d3)} ft in 3 hours. 48h peak ${num(R.peak[1])} ft, ${dt(R.peak[0])}. Reading from ${tm(R.L[0])}.`;chart('cRiver',[{n:'Stage',d:R.d}])}else pill('rvP',no('river'),'none');
+ if(T){const e=T.hi?T.hi.v+(T.sur||0):null;pill('tdP',T.L[1]>=7?'Flooding':T.L[1]>=6.5?'Action stage':e>=7?'Flood possible':'Below action',T.L[1]>=7?'crit':T.L[1]>=6.5||e>=7?'ser':'good');$('tdN').textContent=num(T.L[1],2)+' ft';
+  $('tdD').textContent=`${T.sur==null?'':`Running ${num(Math.abs(T.sur))} ft ${T.sur>=0?'above':'below'} prediction. `}${T.hi?`Highest tide in 48h: ${num(T.hi.v)} ft, ${dt(T.hi.t)}${T.sur>0?`, or about ${num(e)} ft if the extra water holds`:''}.`:''}`;
+  chart('cTide',[{n:'Predicted',d:T.pr.filter(x=>x[0]>Date.now()-864e5),dash:1},{n:'Observed',d:T.ob.filter(x=>x[0]>Date.now()-864e5)}],7)}else pill('tdP',no('tide'),'none');
+ const l=S.obs?.sli;$('water2').innerHTML=[
+  tile('Rain gauge: Long Beach Airport',o?.rain!=null?num(o.rain,2)+'" 24h':'--',o?.rain!=null?`Latest report ${num(o.last,2)}", from ${o.n} hourly reports`:no('obs')),
+  tile('Rain gauge: Los Alamitos',l?.rain!=null?num(l.rain,2)+'" 24h':'--',l?.rain!=null?`Latest report ${num(l.last,2)}", from ${l.n} hourly reports`:no('obs')),
+  tile('Water temperature',S.sea?.sea_surface_temperature!=null?Math.round(S.sea.sea_surface_temperature*9/5+32)+'°F':'--','Stay out of the ocean for 72 hours after 0.10" or more of rain.'),
+  tile('Air quality',S.air?.us_aqi!=null?'AQI '+Math.round(S.air.us_aqi):'--',S.air?`PM2.5 ${num(S.air.pm2_5)} µg/m³ (model)`:no('air'))].join('');
+ maps();
+}
+
+/* ---------- chart ---------- */
+const CH={};
+function chart(id,ser,line){CH[id]={ser,line};draw(id)}
+function draw(id){const C=CH[id],el=$(id);if(!C||!el.clientWidth)return;const w=el.clientWidth,h=220,L=34,R=8,Tp=12,B=26;
+ const all=C.ser.flatMap(s=>s.d),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0]));let y0=Math.floor(Math.min(...all.map(p=>p[1]))),y1=Math.ceil(Math.max(...all.map(p=>p[1]),C.line?C.line+.3:-1e9));if(y1-y0<2)y1=y0+2;
+ const X=t=>L+(t-x0)/(x1-x0||1)*(w-L-R),Y=v=>Tp+(y1-v)/(y1-y0)*(h-Tp-B),st=Math.max(1,Math.ceil((y1-y0)/5));let g='';
+ for(let v=y0;v<=y1;v+=st)g+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#223049"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const n=w<420?3:5;for(let i=0;i<n;i++){const t=x0+(x1-x0)*(i+.5)/n;g+=`<text x="${X(t)}" y="${h-7}" text-anchor="middle">${fm(t,{weekday:'short',hour:'numeric'})}</text>`}
+ const now=Date.now();if(now>x0&&now<x1-36e5)g+=`<line x1="${X(now)}" x2="${X(now)}" y1="${Tp}" y2="${h-B}" stroke="#7f8fab"/><text x="${X(now)+5}" y="${h-B-6}">Now</text>`;
+ if(C.line)g+=`<line x1="${L}" x2="${w-R}" y1="${Y(C.line)}" y2="${Y(C.line)}" stroke="#f0a03c" stroke-width="2" stroke-dasharray="6 4"/>`;
+ for(const s of C.ser)g+=`<path fill="none" stroke="${s.dash?'#b8c4d8':'#3987e5'}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" d="${s.d.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}"/>`;
+ el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${C.ser.map(s=>s.n).join(' and ')} in feet over time">${g}<line class="x" y1="${Tp}" y2="${h-B}" stroke="#eef3fb" visibility="hidden"/></svg><div class="tip"></div>`;
+ const sv=el.firstChild,tp=el.lastChild,xl=sv.querySelector('.x');
+ sv.onpointermove=e=>{const t=x0+(e.clientX-sv.getBoundingClientRect().left-L)/(w-L-R)*(x1-x0);if(t<x0||t>x1)return sv.onpointerleave();
+  const r=C.ser.map(s=>{const p=s.d.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);return Math.abs(p[0]-t)<54e5?`${s.n} <b>${num(p[1],2)} ft</b>`:''}).filter(Boolean);
+  xl.setAttribute('x1',X(t));xl.setAttribute('x2',X(t));xl.setAttribute('visibility','visible');tp.innerHTML=dt(t)+'<br>'+r.join('<br>');tp.style.display='block';tp.style.left=Math.max(0,Math.min(w-tp.offsetWidth,X(t)+10))+'px'};
+ sv.onpointerleave=()=>{xl.setAttribute('visibility','hidden');tp.style.display='none'}}
+const ro=new ResizeObserver(es=>es.forEach(e=>{const s=e.target.querySelector('svg');if(s&&Math.abs(s.viewBox.baseVal.width-e.contentRect.width)>1)draw(e.target.id)}));['cRiver','cTide'].forEach(i=>ro.observe($(i)));
+
+/* ---------- maps ---------- */
+const M={};const mk=(id,z,c=CENTER)=>{const m=L.map(id,{scrollWheelZoom:false}).setView(c,z);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri',maxZoom:17}).addTo(m);return m};
+if(window.L){M.r=mk('mRadar',9);M.e=mk('mEvac',10,[33.9,-118.18]);M.p=mk('mPow',11);M.eg=L.layerGroup().addTo(M.e);M.pg=L.layerGroup().addTo(M.p);L.circleMarker(CENTER,{radius:5,color:'#111',fillColor:'#fff',fillOpacity:1}).bindTooltip('Long Beach').addTo(M.r)}
+else for(const i of['mRadar','mEvac','mPow'])$(i).textContent='Map library could not load.';
+function maps(){if(!M.e)return;
+ if(S.evac&&M.ev!==S.evac){M.ev=S.evac;M.eg.clearLayers();L.geoJSON({type:'FeatureCollection',features:S.evac.county},{style:f=>{const c=/order/i.test(f.properties.STATUS)?'#d03b3b':/shelter/i.test(f.properties.STATUS)?'#4a3aa7':'#d98200';return{color:c,weight:2,fillOpacity:.35}},onEachFeature:(f,l)=>l.bindPopup(`<b>${esc(f.properties.STATUS)}</b><br>${esc(f.properties.ZONE_ID)}<br>${esc((f.properties.NOTES||'').slice(0,350))}`)}).addTo(M.eg)}
+ if(S.power&&M.pw!==S.power){M.pw=S.power;M.pg.clearLayers();S.power.forEach(x=>{if(x.y!=null)L.circleMarker([x.y,x.x],{radius:Math.min(22,6+Math.sqrt(x.ImpactedCustomers||1)/2),color:'#7a3b00',weight:1,fillColor:'#eb6834',fillOpacity:.75}).bindPopup(`<b>${esc(x.ImpactedCustomers)} customers</b><br>${esc(x.Cause||'')}`).addTo(M.pg)})}}
+/* radar loop */
+const RU='https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows';let fr=[],fi=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function radar(){if(!M.r)return;let t=[];
+ try{const x=await(await fetch(RU+'?service=WMS&version=1.3.0&request=GetCapabilities',{cache:'no-store'})).text(),m=x.match(/<Dimension name="time"[^>]*>([^<]*)/);t=m[1].trim().split(',');const k=[];for(let i=t.length-1;i>=0&&k.length<8;i-=4)k.unshift(t[i].trim());t=k}catch{t=[null]}
+ const old=fr;fr=t.map(time=>({time,l:L.tileLayer.wms(RU,{layers:'conus_bref_qcd',format:'image/png',transparent:true,version:'1.1.1',opacity:0,attribution:'NOAA',...(time?{time}:{})}).addTo(M.r)}));old.forEach(f=>M.r.removeLayer(f.l));fi=fr.length-1;frame()}
+function frame(){fr.forEach((f,i)=>f.l.setOpacity(i===fi?.7:0));$('rdT').textContent=fr[fi]?.time?tm(fr[fi].time):'Latest'}
+setInterval(()=>{if(play&&fr.length>1&&!document.hidden){fi=(fi+1)%fr.length;frame()}},900);
+$('rdB').textContent=play?'Pause':'Play';$('rdB').onclick=()=>{play=!play;$('rdB').textContent=play?'Pause':'Play';if(!play){fi=fr.length-1;frame()}};
+/* windy */
+const wy=(o,b)=>{$('wy').src=`https://embed.windy.com/embed2.html?lat=33.75&lon=-118.19&zoom=9&level=surface&overlay=${o}&product=ecmwf&metricWind=mph&metricTemp=%C2%B0F&metricRain=in`;$('wyB').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('wyB').innerHTML=[['gust','Gusts'],['rain','Rain'],['waves','Waves']].map(([k,n])=>`<button data-o="${k}" aria-pressed="false">${n}</button>`).join('');$('wyB').onclick=e=>{const b=e.target.closest('button');if(b)wy(b.dataset.o,b)};wy('gust',$('wyB').firstChild);
+/* cameras */
+const cu=k=>`https://cwwp2.dot.ca.gov/data/d7/cctv/image/${k}/${k}.jpg?t=${Math.floor(Date.now()/6e4)}`;
+$('camG').innerHTML=CAMS.map(([n,k])=>`<figure class="card"><img data-k="${k}" alt="Caltrans camera: ${n}" loading="lazy" src="${cu(k)}"><figcaption>${n}</figcaption></figure>`).join('');
+$('camG').querySelectorAll('img').forEach(i=>{const c=i.parentNode.querySelector('figcaption'),n=c.textContent;i.onerror=()=>c.textContent=n+' (offline)';i.onload=()=>c.textContent=n});
+setInterval(()=>{if(!document.hidden)$('camG').querySelectorAll('img').forEach(i=>i.src=cu(i.dataset.k))},6e4);
+
+/* ---------- controls ---------- */
+$('hoods').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;render();$('hoods').children[sel].focus()}};
+$('bCopy').onclick=async()=>{const s=severity(),o=S.obs?.lgb,T=S.tide,R=S.river,E=S.evac,A=S.alerts;
+ const t=[`LONG BEACH STORM BRIEF, ${fm(Date.now(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`,`Severity: ${s.n}/100 (${s.l}, unofficial)`,`NWS alerts: ${A?A.filter(a=>!a.sea).map(a=>a.event).join(', ')||'none':'not available'}`,`Rain: ${num(o?.rain,2)}" last 24h, ${num(S.grid?.r24,2)}" forecast next 24h`,`LA River at Wardlow: ${num(R?.L[1],2)} ft`,`Tide: ${num(T?.L[1],2)} ft${T?.hi?`, peak ${num(T.hi.v)} ft ${dt(T.hi.t)}`:''}`,`Power out nearby: ${S.power?S.power.reduce((x,p)=>x+(p.ImpactedCustomers||0),0).toLocaleString()+' customers':'not available'}`,`Evacuation zones in or near Long Beach: ${E?E.near.length:'not available'}`,'City updates: longbeach.gov/LBRain'].join('\n');
+ let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+ $('bCopy').textContent=ok?'Copied':'Copy failed';setTimeout(()=>$('bCopy').textContent='Copy brief',1800)};
+let tv=null;const tvOff=()=>{clearInterval(tv);tv=null;$('bTv').setAttribute('aria-pressed',false)};
+$('bTv').onclick=()=>{if(tv){tvOff();if(document.fullscreenElement)document.exitFullscreen();return}const ids=['overview','weather','emergency','water','cams'];let i=0;$('bTv').setAttribute('aria-pressed',true);document.documentElement.requestFullscreen?.().catch(()=>{});scrollTo(0,0);tv=setInterval(()=>{i=(i+1)%ids.length;$(ids[i]).scrollIntoView()},2e4)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv)tvOff()});
+$('bAlert').onclick=async()=>{notify=!notify;if(notify&&window.Notification&&Notification.permission==='default')try{await Notification.requestPermission()}catch{}
+ const d=window.Notification&&Notification.permission==='granted';$('bAlert').setAttribute('aria-pressed',notify);$('bAlert').textContent=notify?(d?'Alerts: on':'Alerts: tab title only'):'Alerts: off';if(!notify)document.title='Long Beach Storm Desk'};
+function news(){const cur=new Map();if(S.alerts)S.alerts.filter(a=>!a.sea).forEach(a=>cur.set(a.event,a.event));S.evac?.near.forEach(f=>cur.set(f.properties.ZONE_ID+f.properties.STATUS,`${f.properties.STATUS}: ${f.properties.ZONE_ID}`));
+ if(seen&&notify){const n=[...cur].filter(([k])=>!seen.has(k)).map(x=>x[1]);if(n.length){document.title='NEW: '+n[0];try{new Notification('Long Beach Storm Desk',{body:n.join(', ')})}catch{}}}
+ if(S.alerts&&S.evac&&!S.fail.alerts&&!S.fail.evac)seen=new Set(cur.keys())}
+addEventListener('focus',()=>document.title='Long Beach Storm Desk');
+
+/* ---------- loop ---------- */
+async function refresh(){if(busy)return;busy=true;left=EVERY;$('bRef').textContent='Loading';radar();
+ await Promise.all(Object.keys(load).map(async k=>{try{await load[k]();delete S.fail[k]}catch(e){S.fail[k]=e.message;S[k]=null;console.warn(k,e)}try{render()}catch(e){console.error('render',e)}}));
+ news();busy=false;$('bRef').textContent='Refresh'}
+$('bRef').onclick=refresh;
+setInterval(()=>{if(--left<=0)refresh();$('clock').textContent=`${fm(Date.now(),{weekday:'short',hour:'numeric',minute:'2-digit'})}, updates in ${Math.floor(left/60)}:${String(Math.max(0,left)%60).padStart(2,'0')}`},1000);
+render();refresh();
+}
+</script>
+</body>
+</html>
