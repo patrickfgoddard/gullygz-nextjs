@@ -28,7 +28,7 @@ export function BlockPage() {
       </header> */}
 
       <main className="flex flex-col items-center justify-center">
-        <div className="mx-6 my-12 max-w-2xl mx-auto">
+        <div className="px-6 my-12 max-w-2xl mx-auto">
 <h1 className="text-3xl font-bold text-slate-800 dark:text-white">Gully G&apos;z </h1>
 <h2 className="text-2xl font-semibold text-slate-600 dark:text-slate-300">2021-2026</h2>
 <p className="my-4">Gully G&apos;z was a three-piece band from Long Beach, CA, consisiting of Julie Goforth on bass, 
